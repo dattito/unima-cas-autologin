@@ -1,0 +1,27 @@
+# Build artifacts
+build*/
+*.zip
+*.xpi
+web-ext-artifacts/
+
+# Node modules (if you add any)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.log
+*.tmp
+
+# Keep .github directory
+!.github/
+
+PUBLISHING.md

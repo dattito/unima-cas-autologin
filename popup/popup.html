@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CAS Auto-Login Settings</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Uni Mannheim CAS Login</h2>
+
+    <div id="status-message" class="status-message hidden"></div>
+
+    <form id="credentials-form">
+      <div class="form-group">
+        <label for="username">Username:</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          autocomplete="off"
+          placeholder="Your university ID"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          autocomplete="off"
+          placeholder="Your password"
+          required
+        />
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="auto-submit" name="auto-submit" checked />
+          Automatically submit login form
+        </label>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" id="save-btn" class="primary">Save Credentials</button>
+        <button type="button" id="clear-btn" class="secondary">Clear Stored Data</button>
+      </div>
+    </form>
+
+    <div class="info">
+      <p class="warning">Credentials are encrypted and stored locally in your browser.</p>
+      <p class="note">The extension will auto-fill when you visit cas.uni-mannheim.de</p>
+    </div>
+  </div>
+
+  <script src="../lib/crypto.js"></script>
+  <script src="../lib/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

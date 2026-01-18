@@ -1,0 +1,63 @@
+name: Build and Publish Extension
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install web-ext
+      run: npm install -g web-ext
+
+    - name: Get version from manifest
+      id: get_version
+      run: |
+        VERSION=$(node -p "require('./manifest.json').version")
+        echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+    - name: Build Firefox version
+      run: |
+        chmod +x build-firefox.sh
+        ./build-firefox.sh
+
+    - name: Build Chrome version
+      run: |
+        chmod +x build-chrome.sh
+        ./build-chrome.sh
+
+    - name: Sign and publish to Firefox Add-ons
+      env:
+        WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+        WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+      run: |
+        cd build-firefox
+        web-ext sign \
+          --channel=listed \
+          --api-key=$WEB_EXT_API_KEY \
+          --api-secret=$WEB_EXT_API_SECRET
+
+    - name: Upload both builds to GitHub Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          unima-cas-autologin-firefox-v${{ steps.get_version.outputs.version }}.zip
+          unima-cas-autologin-chrome-v${{ steps.get_version.outputs.version }}.zip
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Chrome Web Store reminder
+      run: |
+        echo "✓ Firefox version published to AMO automatically"
+        echo "⚠ Chrome version created: unima-cas-autologin-chrome-v${{ steps.get_version.outputs.version }}.zip"
+        echo "  Upload manually to Chrome Web Store: https://chrome.google.com/webstore/devconsole"
